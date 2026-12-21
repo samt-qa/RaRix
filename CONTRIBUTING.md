@@ -20,6 +20,7 @@ The interface in `app/ui` is plain HTML, CSS and JavaScript, with no build step.
 
 - `cargo test --release --workspace` passes, and `cargo clippy` says nothing new.
 - A bug fix or a new behaviour comes with a test.
+- After a change of dependencies, `python scripts/licenses.py` renews the licences in the installer.
 - Every visible text is in English **and** Arabic (`app/ui/text.js`, `app/src/quick.rs`), and looks right in both directions.
 - Every `unsafe` block has a `// SAFETY:` comment.
 - **No code from UnRAR, and none written while reading it.** Its licence restricts what can be made from it. [docs/research.md](docs/research.md) lists the sources the decoders were written from.

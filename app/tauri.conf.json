@@ -53,7 +53,10 @@
     "resources": {
       "../target/release/rarix_shell.dll": "rarix_shell.dll",
       "windows/shell/AppxManifest.xml": "shell/AppxManifest.xml",
-      "windows/shell/logo.png": "shell/logo.png"
+      "windows/shell/logo.png": "shell/logo.png",
+      "../LICENSE": "licenses/RaRix.txt",
+      "../src/LICENSE": "licenses/engine.txt",
+      "windows/libraries.txt": "licenses/libraries.txt"
     }
   }
 }

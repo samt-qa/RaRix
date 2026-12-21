@@ -1,0 +1,46 @@
+name: Release
+
+# A tag such as v0.3.0 builds the installer, tries it on a clean Windows, and leaves a draft release.
+# Run by hand, it does the same without the release, and keeps the installer with the run.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Tag and version agree
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" app/Cargo.toml
+      - name: Build
+        working-directory: app
+        run: npx --yes @tauri-apps/cli@2 build -- --locked
+      - name: Install, compress, extract, uninstall
+        shell: pwsh
+        run: ./scripts/try-installer.ps1 (Get-Item target/release/bundle/nsis/*-setup.exe).FullName
+      - name: Checksum
+        shell: bash
+        working-directory: target/release/bundle/nsis
+        run: sha256sum *-setup.exe | tee SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: installer
+          path: target/release/bundle/nsis/*
+      - name: Draft release
+        if: github.ref_type == 'tag'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --title "RaRix ${GITHUB_REF_NAME#v}" --notes-file ".github/release-notes.md" target/release/bundle/nsis/*

@@ -9,7 +9,7 @@
 [![CI](https://github.com/samt-qa/RaRix/actions/workflows/ci.yml/badge.svg)](https://github.com/samt-qa/RaRix/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-8A1538.svg)](LICENSE)
 [![Rust 2024](https://img.shields.io/badge/rust-2024%20edition-B8963E.svg)](https://www.rust-lang.org)
-[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-informational.svg)](#build)
+[![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-informational.svg)](#install)
 
 **English** · [العربية](README.ar.md)
 
@@ -51,10 +51,24 @@
 - Cancelling removes what was unfinished.
 - Files from an archive downloaded from the internet keep Windows' mark for that.
 
+## Install
+
+**[Download RaRix](https://github.com/samt-qa/RaRix/releases/latest)** for Windows 10 or 11 (x64): the file ending in `-setup.exe`.
+
+The installer is not signed yet, so Windows may warn about an unknown publisher. If you trust the
+download, choose "More info", then "Run anyway". It is built
+[on GitHub](.github/workflows/release.yml) from the code here, and each release has its SHA-256
+checksum.
+
+It installs for the current user, without administrator rights, and doesn't take over your archive
+types: choose RaRix under "Open with" or in Windows' default apps.
+
+On Windows 11, until RaRix is signed, its commands are under "Show more options" in the right-click
+menu. With Developer Mode on they are in the short menu.
+
 ## Build
 
-There is no release to download yet. To build it you need Windows 10 or 11 (x64) and a current
-stable [Rust](https://rustup.rs) with the MSVC tools.
+You need Windows 10 or 11 (x64) and a current stable [Rust](https://rustup.rs) with the MSVC tools.
 
 ```sh
 cargo install tauri-cli --version "^2" --locked   # once
@@ -62,12 +76,7 @@ cd app
 cargo tauri build
 ```
 
-The installer is then in `target/release/bundle/nsis`. It installs for the current user, without
-administrator rights, and doesn't take over your archive types: choose RaRix under "Open with" or
-in Windows' default apps.
-
-On Windows 11 the RaRix entry goes in the short right-click menu only if the build is signed or
-Developer Mode is on. Otherwise it is under "Show more options".
+The installer is then in `target/release/bundle/nsis`.
 
 ## Limits
 
@@ -93,4 +102,5 @@ problems privately, as [SECURITY.md](SECURITY.md) explains.
 ## License
 
 RaRix is made by [Samt Software Solutions](https://samt.qa) and released under the [MIT licence](LICENSE).
-The archive engine has its own MIT licence file, [src/LICENSE](src/LICENSE). It is not affiliated with WinRAR or 7-Zip.
+The archive engine has its own MIT licence file, [src/LICENSE](src/LICENSE), and those of the libraries are in
+[app/windows/libraries.txt](app/windows/libraries.txt). It is not affiliated with WinRAR or 7-Zip.

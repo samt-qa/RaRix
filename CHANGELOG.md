@@ -1,8 +1,10 @@
 # Changelog
 
-What changed in the RaRix app. No version has been published yet.
+What changed in the RaRix app.
 
 ## 0.3.0 (2026-12-21)
+
+The first version to download.
 
 - Create ZIP and 7z archives, with a compression level, a password, and hidden names in 7z.
 - "Compress to ZIP" in File Explorer's menu, for any files and folders.
