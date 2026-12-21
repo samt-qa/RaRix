@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>RaRix</title>
+<link rel="stylesheet" href="style.css">
+<script src="text.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<main class="app" id="app" data-view="boot">
+  <header class="bar" data-tauri-drag-region>
+    <img src="icon.svg" alt="">
+    <span id="title">RaRix</span>
+    <span class="prefs">
+      <button id="lang"></button>
+      <button id="theme"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="moon" d="M13.500 9.800A6 6 0 0 1 6.200 2.500a6 6 0 1 0 7.300 7.300z"/><path class="sun" d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1.500M8 13.500V15M1 8h1.500M13.500 8H15M3 3l1.100 1.100M11.900 11.900 13 13M13 3l-1.100 1.100M4.100 11.900 3 13"/></svg></button>
+    </span>
+    <span class="sys">
+      <button data-win="minimize" tabindex="-1" data-label="minimize"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10"/></svg></button>
+      <button data-win="toggleMaximize" tabindex="-1" data-label="maximize"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5h9v9h-9z"/></svg></button>
+      <button data-win="close" tabindex="-1" data-label="close"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+    </span>
+  </header>
+  <div class="stage" id="stage">
+    <div class="view" id="view"></div>
+    <div class="seam" id="seam"></div>
+    <button class="btn stop" id="stop" hidden></button>
+  </div>
+</main>
+
+<dialog id="pw" aria-labelledby="pwT">
+  <form method="dialog">
+    <h2 id="pwT" data-t="pwTitle"></h2>
+    <p id="pwName"></p>
+    <div class="field">
+      <label for="pwIn" data-t="password"></label>
+      <input id="pwIn" type="password" autocomplete="off" spellcheck="false">
+      <span role="alert" id="pwErr"></span>
+    </div>
+    <label><input type="checkbox" id="pwShow"> <span data-t="reveal"></span></label>
+    <div class="row"><button class="btn main" id="pwGo"></button><button class="btn" type="button" data-close data-t="cancel"></button></div>
+  </form>
+</dialog>
+
+<dialog id="cf" aria-labelledby="cfT">
+  <form method="dialog">
+    <h2 id="cfT"></h2>
+    <p id="cfNames"></p>
+    <div class="choices">
+      <label><input type="radio" name="c" value="skip"><b data-t="keep"></b><small data-t="keepWhat"></small></label>
+      <label><input type="radio" name="c" value="both"><b data-t="both"></b><small id="cfBoth"></small></label>
+      <label><input type="radio" name="c" value="replace"><b data-t="replace"></b><small data-t="replaceWhat"></small></label>
+    </div>
+    <div class="row"><button class="btn main" value="go" data-t="proceed"></button><button class="btn" type="button" data-close data-t="cancel"></button></div>
+  </form>
+</dialog>
+
+<dialog id="ask" aria-labelledby="askT">
+  <form method="dialog">
+    <h2 id="askT"></h2>
+    <p id="askP"></p>
+    <div class="row"><button class="btn main" value="go" id="askGo"></button><button class="btn" type="button" data-close data-t="cancel"></button></div>
+  </form>
+</dialog>
+
+<dialog id="msg" aria-labelledby="msgT">
+  <form method="dialog">
+    <h2 id="msgT"></h2>
+    <p id="msgP"></p>
+    <p class="detail" id="msgD" dir="auto"></p>
+    <div class="row"><button class="btn main" data-t="ok"></button></div>
+  </form>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sparse package for RaRix's entry in the Windows 11 File Explorer menu (the short one).
+  It holds only this manifest and a logo; rarix.exe and rarix_shell.dll stay in the install
+  folder, the package's external location. The installer registers it for the current user
+  (app/windows/hooks.nsh). Unsigned, Windows accepts it only in Developer Mode; otherwise the
+  installer falls back to classic commands, under "Show more options".
+  The CLSIDs must match shell/src/lib.rs (a test checks).
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  IgnorableNamespaces="uap uap10 rescap desktop4 desktop5 desktop6 com">
+  <Identity Name="RaRix.ShellMenu" ProcessorArchitecture="x64" Publisher="CN=RaRix" Version="0.3.0.0" />
+  <Properties>
+    <DisplayName>RaRix</DisplayName>
+    <PublisherDisplayName>RaRix</PublisherDisplayName>
+    <Logo>logo.png</Logo>
+    <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+    <!-- rarix.exe, started from the menu, keeps its recent list where it always does -->
+    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
+  </Properties>
+  <Resources>
+    <Resource Language="ar-sa" />
+  </Resources>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+  <Applications>
+    <Application Id="RaRix" Executable="rarix.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
+      <uap:VisualElements AppListEntry="none" DisplayName="RaRix" Description="RaRix File Explorer menu"
+        BackgroundColor="transparent" Square150x150Logo="logo.png" Square44x44Logo="logo.png" />
+      <Extensions>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <!-- every file, archives included, and every folder: the DLL offers what suits the selection -->
+            <desktop5:ItemType Type="*">
+              <desktop5:Verb Id="RaRix" Clsid="fb8fcbe8-e99e-4e85-8f2e-f56c90983cbb" />
+            </desktop5:ItemType>
+            <desktop5:ItemType Type="Directory">
+              <desktop5:Verb Id="RaRix" Clsid="fb8fcbe8-e99e-4e85-8f2e-f56c90983cbb" />
+            </desktop5:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="RaRix File Explorer menu">
+              <com:Class Id="fb8fcbe8-e99e-4e85-8f2e-f56c90983cbb" Path="rarix_shell.dll" ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>
