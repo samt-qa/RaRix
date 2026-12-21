@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RaRix: نموذج الواجهة</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPjxyZWN0IHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHJ4PSIyMzYiIGZpbGw9IiM4QTE1MzgiLz4NCjxyZWN0IHg9IjEyMCIgeT0iMTcwIiB3aWR0aD0iNzg0IiBoZWlnaHQ9IjI0NiIgcng9IjU0IiBmaWxsPSIjRjdFQkREIi8+DQo8cGF0aCBmaWxsPSIjRjdFQkREIiBkPSJNMTQzIDQ4Mkg4ODFWNzc0QTgwIDgwIDAgMCAxIDgwMSA4NTRIMjIzQTgwIDgwIDAgMCAxIDE0MyA3NzRaIi8+DQo8cmVjdCB4PSI0MTQiIHk9IjIzOCIgd2lkdGg9IjE5NiIgaGVpZ2h0PSI0MTgiIHJ4PSI5OCIgZmlsbD0iIzhBMTUzOCIvPjxyZWN0IHg9IjQ1NiIgeT0iMjgwIiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjMzNCIgcng9IjU2IiBmaWxsPSIjRTBBRTU1Ii8+PC9zdmc+">
+<style>
+:root {
+  --maroon: #8a1538; --maroon-deep: #6b0f2a; --on-maroon: #fff; --on-maroon-soft: #f3d3dc; --maroon-line: #ffffff38;
+  --gold: #e0ae55;
+  --page: #ffffff; --raised: #faf5f7; --ink: #2b1018; --soft: #75545e; --line: #eadde1; --pick: #f8e6eb; --accent: #8a1538;
+  --warn-bg: #fdf3df; --warn-ink: #6a4a0c; --bad: #b3261e; --shade: #2b101866;
+  --desk: #d9ccd0;
+  color-scheme: light;
+}
+[data-theme=dark] {
+  --maroon: #8a1538; --maroon-deep: #6b0f2a;
+  --page: #1d1115; --raised: #281920; --ink: #f6e9ed; --soft: #c0a1ab; --line: #3d2830; --pick: #47202e; --accent: #f08aa6;
+  --warn-bg: #3a2c12; --warn-ink: #f3d69a; --bad: #ffa59c; --shade: #000000a0;
+  --desk: #0f080a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font: 14px/1.55 "Segoe UI Variable Text", "Segoe UI", Tahoma, sans-serif; color: var(--ink); background: var(--desk); display: grid; grid-template-rows: 1fr auto; gap: 12px; padding: 16px; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2, h3 { font-weight: 600; line-height: 1.3; text-wrap: balance; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.seam :focus-visible { outline-color: var(--gold); }
+[hidden] { display: none !important; }
+.num { font-variant-numeric: tabular-nums; }
+.ext { opacity: .72; margin-inline-start: 2px; }
+.ltr { direction: ltr; unicode-bidi: isolate; }
+
+/* window */
+.app { position: relative; width: 100%; max-width: 1080px; min-height: 0; max-height: 700px; margin: auto; height: 100%; display: grid; grid-template-rows: 36px 1fr; background: var(--page); border-radius: 8px; overflow: hidden; box-shadow: 0 18px 50px #2b101840; }
+.bar { position: relative; z-index: 4; display: flex; align-items: center; gap: 8px; padding-inline-start: 12px; background: var(--maroon-deep); color: var(--on-maroon); font-size: 12.5px; }
+.bar img { width: 18px; height: 18px; border-radius: 4px; outline: 1px solid var(--maroon-line); }
+.bar .sys { margin-inline-start: auto; display: flex; height: 100%; }
+.sys span { width: 44px; display: grid; place-items: center; }
+.sys svg { width: 10px; height: 10px; stroke: currentColor; fill: none; }
+.stage { position: relative; min-height: 0; overflow: hidden; }
+
+/* the seam: one maroon panel whose toothed edge moves with the state */
+.seam { --tooth: 11px; position: absolute; z-index: 2; inset-block: 0; right: 0; width: var(--seam); background: var(--maroon); color: var(--on-maroon); overflow: hidden; transition: width .55s cubic-bezier(.3, .9, .3, 1); }
+.view { position: absolute; inset-block: 0; left: 0; right: var(--seam); min-width: 0; display: flex; flex-direction: column; transition: right .55s cubic-bezier(.3, .9, .3, 1); }
+[data-view=start] { --seam: 44%; }
+[data-view=start].drag { --seam: 72%; }
+[data-view=archive] { --seam: 272px; }
+[data-view=report] { --seam: 272px; }
+[data-view=progress] { --seam: calc(var(--p, 0) * 1% + 11px); }
+[data-view=progress] .seam { transition: width .12s linear; }
+[data-view=progress] .view { right: 0; transition: none; }
+.panel { position: absolute; inset: 0; padding: 26px 24px 22px 30px; display: flex; flex-direction: column; }
+
+.btn { border: 1px solid var(--line); background: var(--page); border-radius: 6px; padding: 7px 16px; min-height: 36px; white-space: nowrap; }
+.btn:hover { background: var(--pick); }
+.btn.main { background: var(--maroon); border-color: var(--maroon); color: #fff; font-weight: 600; }
+.btn.main:hover { background: var(--maroon-deep); }
+.seam .btn { background: transparent; border-color: var(--maroon-line); color: #fff; }
+.seam .btn:hover { background: var(--maroon-deep); }
+.seam .btn.main { background: #fff; border-color: #fff; color: var(--maroon); min-height: 44px; font-size: 15px; }
+.seam .btn.main:hover { background: var(--on-maroon-soft); }
+.link { border: 0; background: none; padding: 2px 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.seam .link { color: #fff; }
+
+/* start */
+.start { justify-content: center; gap: 18px; padding-inline: 44px 56px; }
+.start h1 { font-size: 32px; letter-spacing: 0; }
+.start p { color: var(--on-maroon-soft); max-width: 34ch; }
+.start .btn { align-self: start; padding-inline: 26px; }
+.recent { padding: 40px 36px; overflow: auto; }
+.recent h2 { font-size: 15px; margin-bottom: 10px; }
+.recent li { list-style: none; }
+.recent ul { padding: 0; }
+.recent button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 16px; text-align: start; padding: 11px 12px; border: 0; border-bottom: 1px solid var(--line); background: none; }
+.recent button:hover { background: var(--pick); }
+.recent b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.recent small { color: var(--soft); font-size: 12.5px; }
+.recent .where { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
+
+/* archive panel */
+.info h1 { font-size: 20px; overflow-wrap: anywhere; }
+.facts { margin-top: 14px; display: grid; gap: 4px; color: var(--on-maroon-soft); font-size: 13px; }
+.facts b { color: #fff; font-weight: 600; }
+.dest { margin-top: auto; display: grid; gap: 6px; font-size: 13px; }
+.dest .path { display: flex; gap: 8px; align-items: center; border: 1px solid var(--maroon-line); border-radius: 6px; padding: 6px 10px; }
+.dest .path span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.go { margin-top: 12px; }
+
+/* list */
+.tools { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.crumbs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; }
+.crumbs button { border: 0; background: none; padding: 4px 6px; border-radius: 4px; overflow: hidden; text-overflow: ellipsis; }
+.crumbs button:hover { background: var(--pick); }
+.crumbs [aria-current] { font-weight: 600; }
+.crumbs i { color: var(--soft); font-style: normal; }
+.find { width: 200px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); }
+.find::placeholder { color: var(--soft); opacity: 1; }
+.names { display: flex; align-items: center; gap: 12px; padding: 9px 16px; background: var(--warn-bg); color: var(--warn-ink); font-size: 13px; }
+.names span { flex: 1; }
+.names select { border: 1px solid currentColor; background: var(--page); color: var(--ink); border-radius: 6px; padding: 4px 8px; }
+.list { flex: 1; min-height: 0; overflow: auto; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { position: sticky; top: 0; z-index: 1; background: var(--page); text-align: start; font-weight: 400; color: var(--soft); box-shadow: inset 0 -1px var(--line); padding: 0; }
+th button { width: 100%; text-align: start; border: 0; background: none; padding: 8px 10px; color: inherit; }
+th button:hover { color: var(--ink); }
+th[aria-sort]:not([aria-sort=none]) { color: var(--ink); font-weight: 600; }
+td { padding: 7px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+tbody tr { cursor: default; }
+tbody tr:hover { background: var(--raised); }
+tbody tr[aria-selected=true] { background: var(--pick); }
+tbody tr:focus-visible { outline-offset: -2px; }
+td:not(.name) { color: var(--soft); font-size: 13px; }
+.c-check { width: 42px; } .c-size { width: 96px; } .c-date { width: 124px; }
+td.check, th.check { padding-inline: 16px 0; }
+input[type=checkbox], input[type=radio] { accent-color: var(--maroon); width: 15px; height: 15px; vertical-align: middle; }
+.name svg { width: 18px; height: 18px; vertical-align: -4px; margin-inline-end: 10px; }
+.empty { padding: 56px 24px; text-align: center; color: var(--soft); }
+
+/* progress: the same text twice, light on the maroon side of the edge */
+.run { position: absolute; inset-block: 0; right: 0; width: var(--full); display: flex; flex-direction: column; justify-content: center; padding: 0 72px; }
+.run .big { font: 300 112px/1 "Segoe UI Variable Display", "Segoe UI Light", "Segoe UI", sans-serif; letter-spacing: 0; direction: ltr; text-align: right; }
+.run h1 { font-size: 20px; margin-bottom: 10px; }
+.run p { margin-top: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.view .run { color: var(--accent); }
+.view .run p, .view .run h1 { color: var(--ink); }
+.stop { position: absolute; z-index: 3; left: 32px; bottom: 28px; }
+
+/* report */
+.report { padding: 30px 32px; overflow: auto; gap: 24px; }
+.report section { margin-bottom: 26px; }
+.report h2 { font-size: 16px; margin-bottom: 4px; }
+.report p { color: var(--soft); max-width: 60ch; }
+.report ul { padding: 0; margin-top: 8px; border-top: 1px solid var(--line); }
+.report li { list-style: none; padding: 9px 0; border-bottom: 1px solid var(--line); display: grid; gap: 1px; }
+.report li small { color: var(--soft); font-size: 13px; }
+.report .bad h2 { color: var(--bad); }
+
+/* dialogs */
+dialog { margin: auto; width: min(480px, calc(100vw - 32px)); border: 0; border-radius: 10px; background: var(--page); color: var(--ink); padding: 24px; box-shadow: 0 24px 70px #0007; }
+dialog::backdrop { background: var(--shade); }
+dialog h2 { font-size: 19px; margin-bottom: 6px; }
+dialog p { color: var(--soft); }
+.field { display: grid; gap: 6px; margin-top: 16px; }
+.field input { border: 1px solid var(--soft); border-radius: 6px; padding: 9px 12px; background: var(--page); direction: ltr; }
+.field [role=alert] { color: var(--bad); min-height: 1.55em; font-size: 13px; }
+.row { display: flex; gap: 10px; margin-top: 18px; align-items: center; }
+.row .push { margin-inline-start: auto; }
+.choices { display: grid; margin-top: 16px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.choices label { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; padding: 12px 14px; align-items: center; }
+.choices label + label { border-top: 1px solid var(--line); }
+.choices label:has(:checked) { background: var(--pick); }
+.choices small { grid-column: 2; color: var(--soft); font-size: 13px; }
+
+/* prototype controls: not part of the app */
+.proto { justify-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; align-items: center; font-size: 13px; color: var(--ink); }
+.proto button { border: 1px solid #0000; background: none; border-radius: 6px; padding: 4px 10px; }
+.proto button:hover, .proto [aria-pressed=true] { background: var(--page); }
+
+@media (max-width: 760px) {
+  body { padding: 8px; }
+  [data-view=archive], [data-view=report] { --seam: 214px; }
+  .panel { padding-inline: 16px 24px; }
+  .c-date, .date { display: none; }
+  .find { width: 120px; }
+  .start h1 { font-size: 24px; }
+  .run { padding: 0 32px; } .run .big { font-size: 76px; }
+}
+@media (prefers-reduced-motion: reduce) { .seam, .view { transition: none !important; } }
+</style>
+</head>
+<body>
+<main class="app" id="app" data-view="start">
+  <header class="bar">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPjxyZWN0IHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHJ4PSIyMzYiIGZpbGw9IiM4QTE1MzgiLz4NCjxyZWN0IHg9IjEyMCIgeT0iMTcwIiB3aWR0aD0iNzg0IiBoZWlnaHQ9IjI0NiIgcng9IjU0IiBmaWxsPSIjRjdFQkREIi8+DQo8cGF0aCBmaWxsPSIjRjdFQkREIiBkPSJNMTQzIDQ4Mkg4ODFWNzc0QTgwIDgwIDAgMCAxIDgwMSA4NTRIMjIzQTgwIDgwIDAgMCAxIDE0MyA3NzRaIi8+DQo8cmVjdCB4PSI0MTQiIHk9IjIzOCIgd2lkdGg9IjE5NiIgaGVpZ2h0PSI0MTgiIHJ4PSI5OCIgZmlsbD0iIzhBMTUzOCIvPjxyZWN0IHg9IjQ1NiIgeT0iMjgwIiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjMzNCIgcng9IjU2IiBmaWxsPSIjRTBBRTU1Ii8+PC9zdmc+" alt="">
+    <span id="title">RaRix</span>
+    <span class="sys" aria-hidden="true">
+      <span><svg viewBox="0 0 10 10"><path d="M0 5h10"/></svg></span>
+      <span><svg viewBox="0 0 10 10"><path d="M.5.5h9v9h-9z"/></svg></span>
+      <span><svg viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></span>
+    </span>
+  </header>
+  <div class="stage" id="stage">
+    <div class="view" id="view"></div>
+    <div class="seam" id="seam"></div>
+    <button class="btn stop" id="stop" hidden>إلغاء</button>
+  </div>
+</main>
+
+<nav class="proto" aria-label="التنقل في النموذج">
+  <span>شاشات النموذج:</span>
+  <button data-go="start">البداية</button>
+  <button data-go="archive">الأرشيف</button>
+  <button data-go="legacy">أسماء قديمة</button>
+  <button data-go="password">كلمة المرور</button>
+  <button data-go="conflict">ملفات موجودة</button>
+  <button data-go="progress">الاستخراج</button>
+  <button data-go="report">النتيجة</button>
+  <button id="theme" aria-pressed="false">الوضع الداكن</button>
+</nav>
+
+<dialog id="pw" aria-labelledby="pwT">
+  <form method="dialog" id="pwForm">
+    <h2 id="pwT">هذا الأرشيف محمي بكلمة مرور</h2>
+    <p><bdi dir="rtl"><bdi>عقود 2024</bdi><span class="ext">.<bdi>7z</bdi></span></bdi></p>
+    <div class="field">
+      <label for="pwIn">كلمة المرور</label>
+      <input id="pwIn" type="password" autocomplete="off">
+      <span role="alert" id="pwErr"></span>
+    </div>
+    <label><input type="checkbox" id="pwShow"> إظهار كلمة المرور</label>
+    <div class="row"><button class="btn main">فتح الأرشيف</button><button class="btn" type="button" data-close>إلغاء</button></div>
+  </form>
+</dialog>
+
+<dialog id="cf" aria-labelledby="cfT">
+  <form method="dialog" id="cfForm">
+    <h2 id="cfT">ملفان موجودان في المجلد بالاسم نفسه</h2>
+    <p><bdi dir="rtl"><bdi>قائمة الأسماء</bdi><span class="ext">.<bdi>xlsx</bdi></span></bdi> و<bdi>IMG_2041.jpg</bdi></p>
+    <div class="choices">
+      <label><input type="radio" name="c" value="skip" checked><b>إبقاء الموجودة</b><small>لا يُستخرج هذان الملفان</small></label>
+      <label><input type="radio" name="c" value="both"><b>الاحتفاظ بالاثنين</b><small>تُحفظ الجديدة باسم مثل <bdi>IMG_2041 (2).jpg</bdi></small></label>
+      <label><input type="radio" name="c" value="replace"><b>استبدال الموجودة</b><small>تُستبدل بعد التحقق من سلامة الجديدة، ولا يمكن التراجع</small></label>
+    </div>
+    <div class="row"><button class="btn main">متابعة الاستخراج</button><button class="btn" type="button" data-close>إلغاء</button></div>
+  </form>
+</dialog>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const app = $('#app'), view = $('#view'), seam = $('#seam'), stage = $('#stage');
+
+// the toothed edge, on the panel's left side
+function teeth() {
+  const h = stage.clientHeight, n = Math.max(8, Math.round(h / 22)), p = ['100% 0'];
+  for (let i = 0; i <= n; i++) {
+    p.push(`11px ${(i / n * 100).toFixed(3)}%`);
+    if (i < n) p.push(`0 ${((i + .5) / n * 100).toFixed(3)}%`);
+  }
+  seam.style.clipPath = `polygon(${p.join(',')},100% 100%)`;
+  stage.style.setProperty('--full', stage.clientWidth + 'px');
+}
+new ResizeObserver(teeth).observe(stage);
+
+const MB = 1048576, f = (n, s, d) => ({ n, s: s * MB, d }), dir = (n, d, kids) => ({ n, d, kids });
+const tree = [
+  dir('رحلة العلا', '2019-12-28', [
+    dir('مقاطع', '2019-12-28', [f('غروب جبل الفيل.mp4', 412.6, '2019-12-27'), f('الطريق.mp4', 188.3, '2019-12-25')]),
+    f('IMG_2041.jpg', 4.8, '2019-12-26'), f('IMG_2042.jpg', 5.1, '2019-12-26'), f('IMG_2057.jpg', 3.9, '2019-12-27'), f('خريطة المسار.pdf', 1.2, '2019-12-20')]),
+  dir('العيد', '2021-05-13', [f('صلاة العيد.jpg', 6.2, '2021-05-13'), f('الأطفال.jpg', 5.7, '2021-05-13'), f('مائدة الفطور.jpg', 4.4, '2021-05-13')]),
+  dir('صور ممسوحة ضوئيًا', '2018-03-02', [f('الجد 1974.tif', 38.5, '2018-03-01'), f('البيت القديم.tif', 41.2, '2018-03-02')]),
+  f('فيديو التخرج.mp4', 734.1, '2022-06-18'), f('قائمة الأسماء.xlsx', .04, '2022-06-20'), f('اقرأني أولًا.txt', .002, '2022-06-21'), f('من حضر?.txt', .003, '2022-06-19'), f('family-tree_v3_final.pdf', 2.6, '2020-11-09')];
+const garbled = { 'تقرير الربع الأول.doc': '╩▐╤φ╤ ╟ß╤╚┌ ╟ß├µß.doc', 'ميزانية.xls': 'πφ╥╟õφ╔.xls', 'صور الموقع': '╒µ╤ ╟ßπµ▐┌', 'مخطط.dwg': 'π╬╪╪.dwg' };
+const oldTree = [dir('صور الموقع', '2006-04-11', [f('001.jpg', .4, '2006-04-11')]), f('تقرير الربع الأول.doc', .3, '2006-04-02'), f('ميزانية.xls', .1, '2006-03-30'), f('مخطط.dwg', 2.2, '2006-02-14')];
+
+const size = n => n >= 1024 * MB ? (n / MB / 1024).toFixed(2) + ' غ.ب' : n >= MB ? (n / MB).toFixed(1) + ' م.ب' : Math.max(1, Math.round(n / 1024)) + ' ك.ب';
+const bytes = e => e.kids ? e.kids.reduce((a, k) => a + bytes(k), 0) : e.s;
+const count = e => e.kids ? e.kids.reduce((a, k) => a + count(k), 0) : 1;
+const files = n => n === 1 ? 'ملف واحد' : n === 2 ? 'ملفان' : n <= 10 ? n + ' ملفات' : n + ' ملفًا';
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// a name with its extension set apart: in Arabic names it would otherwise run into a number
+// («zip.2006»), and the real type of a file should always be plain to see
+const name = s => {
+  const m = /^(.+)\.([A-Za-z0-9]{1,5})$/.exec(s);
+  if (!m) return `<bdi>${esc(s)}</bdi>`;
+  return `<bdi dir="${/[\u0600-\u06ff]/.test(m[1]) ? 'rtl' : 'ltr'}"><bdi>${esc(m[1])}</bdi><span class="ext">.<bdi>${m[2]}</bdi></span></bdi>`;
+};
+
+const icon = e => {
+  if (e.kids) return '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#e0ae55" d="M16 4.5V14a1.500 1.500 0 0 1-1.500 1.500h-11A1.500 1.500 0 0 1 2 14V6.500A1.500 1.500 0 0 1 3.500 5H9l1.500-2h4A1.500 1.500 0 0 1 16 4.500z"/></svg>';
+  return '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.200" opacity=".6" d="M14.500 2.600v12.800h-11V6l3.400-3.400zM7 2.800V6H3.700"/></svg>';
+};
+
+let st;
+function openArchive(legacy) {
+  st = { legacy, enc: 'auto', root: legacy ? oldTree : tree, name: legacy ? 'مشروع 2006.zip' : 'صور العائلة.rar', path: [], picked: new Set(), sort: 'n', up: true, q: '' };
+  show('archive');
+}
+const shown = n => st.legacy && st.enc === 'cp437' ? garbled[n] || n : n;
+const here = () => st.path.length ? st.path.at(-1).kids : st.root;
+const all = (l, at = []) => l.flatMap(e => e.kids ? [e, ...all(e.kids)] : [e]);
+
+function show(v) {
+  clearInterval(show.timer);
+  app.dataset.view = v;
+  $('#stop').hidden = v !== 'progress';
+  $('#title').innerHTML = v === 'start' ? 'RaRix' : name(st?.name || 'صور العائلة.rar');
+  ({ start, archive, progress, report })[v]();
+  document.querySelectorAll('[data-go]').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === (v === 'archive' && st.legacy ? 'legacy' : v)));
+}
+
+function start() {
+  seam.innerHTML = `<div class="panel start"><h1>أفلت الأرشيف هنا لفتحه</h1><p>يفتح ملفات RAR وZIP و7z، ومنها المحمية بكلمة مرور والمقسمة إلى أجزاء.</p><button class="btn main" id="pick">اختيار ملف</button></div>`;
+  const r = [['صور العائلة.rar', '1.4 غ.ب', 'D:\\Backup\\Photos', 'archive'], ['عقود 2024.7z', '38 م.ب', 'C:\\Users\\Public\\Documents', 'password'], ['مشروع 2006.zip', '2.1 م.ب', 'E:\\Archive\\Old', 'legacy']];
+  view.innerHTML = `<div class="recent"><h2>فتحتها مؤخرًا</h2><ul>${r.map(x => `<li><button data-open="${x[3]}"><b>${name(x[0])}</b><small class="num">${x[1]}</small><small class="where"><span class="ltr">${x[2]}</span></small></button></li>`).join('')}</ul></div>`;
+  $('#pick').onclick = () => openArchive();
+  view.querySelectorAll('[data-open]').forEach(b => b.onclick = () => go(b.dataset.open));
+}
+
+function archive() {
+  const n = st.root.reduce((a, e) => a + count(e), 0), b = st.root.reduce((a, e) => a + bytes(e), 0);
+  seam.innerHTML = `<div class="panel info"><h1>${name(st.name)}</h1>
+    <div class="facts num"><span><b>${files(n)}</b></span><span>الحجم بعد الفك <b>${size(b)}</b></span><span>حجم الأرشيف <b>${size(b * .94)}</b></span></div>
+    <div class="dest"><span>الاستخراج إلى</span><div class="path"><span class="ltr" title="D:\\Backup\\Photos\\${st.name.replace(/\.\w+$/, '')}">D:\\…\\${st.name.replace(/\.\w+$/, '')}</span><button class="link">تغيير</button></div></div>
+    <button class="btn main go" id="goX"></button></div>`;
+  view.innerHTML = `<div class="tools"><nav class="crumbs" aria-label="المسار"></nav><input class="find" type="search" placeholder="بحث في الأرشيف" aria-label="بحث في الأرشيف"></div>
+    ${st.legacy ? `<div class="names"><span>أسماء هذا الأرشيف محفوظة بترميز قديم. إن ظهرت غير مفهومة فجرّب ترميزًا آخر.</span><select aria-label="ترميز الأسماء"><option value="auto">تلقائي (عربي Windows)</option><option value="cp1256">عربي Windows</option><option value="cp720">عربي DOS</option><option value="cp437">غربي DOS</option></select></div>` : ''}
+    <div class="list"><table role="grid" aria-multiselectable="true" aria-label="محتويات الأرشيف"><colgroup><col class="c-check"><col><col class="c-size"><col class="c-date"></colgroup>
+    <thead><tr><th class="check"><input type="checkbox" id="all" aria-label="تحديد الكل"></th><th data-s="n"><button>الاسم</button></th><th data-s="s"><button>الحجم</button></th><th data-s="d" class="date"><button>آخر تعديل</button></th></tr></thead><tbody></tbody></table><div class="empty" hidden></div></div>`;
+  $('.find').oninput = e => { st.q = e.target.value.trim(); rows(); };
+  const sel = $('.names select'); if (sel) { sel.value = st.enc; sel.onchange = () => { st.enc = sel.value; rows(); }; }
+  view.querySelectorAll('th[data-s]').forEach(t => t.onclick = () => { st.up = st.sort === t.dataset.s ? !st.up : true; st.sort = t.dataset.s; rows(); });
+  $('#all').onchange = e => { current().forEach(x => e.target.checked ? st.picked.add(x) : st.picked.delete(x)); rows(); };
+  $('#goX').onclick = () => $('#cf').showModal();
+  rows();
+}
+
+function current() {
+  const l = st.q ? all(st.root).filter(e => shown(e.n).toLowerCase().includes(st.q.toLowerCase())) : [...here()];
+  const v = { n: e => e.n, s: bytes, d: e => e.d }[st.sort];
+  return l.sort((a, b) => !!b.kids - !!a.kids || (st.sort === 'n' ? a.n.localeCompare(b.n, 'ar', { numeric: true }) : v(a) < v(b) ? -1 : v(a) > v(b) ? 1 : 0) * (st.up ? 1 : -1));
+}
+
+function rows(focus) {
+  const l = current(), body = $('tbody', view);
+  $('.crumbs').innerHTML = [{ n: st.name }, ...st.path].map((e, i, a) => `${i ? '<i aria-hidden="true">/</i>' : ''}<button data-i="${i}" ${i === a.length - 1 ? 'aria-current="page"' : ''}>${name(shown(e.n))}</button>`).join('');
+  view.querySelectorAll('.crumbs button').forEach(b => b.onclick = () => { st.path.length = +b.dataset.i; st.q = $('.find').value = ''; rows(0); });
+  view.querySelectorAll('th[data-s]').forEach(t => t.setAttribute('aria-sort', t.dataset.s === st.sort ? (st.up ? 'ascending' : 'descending') : 'none'));
+  body.innerHTML = l.map((e, i) => `<tr tabindex="${i === (focus || 0) ? 0 : -1}" aria-selected="${st.picked.has(e)}"><td class="check"><input type="checkbox" tabindex="-1" ${st.picked.has(e) ? 'checked' : ''} aria-label="تحديد ${esc(shown(e.n))}"></td><td class="name" title="${esc(shown(e.n))}">${icon(e)}${name(shown(e.n))}</td><td class="num">${size(bytes(e))}</td><td class="num date"><span class="ltr">${e.d}</span></td></tr>`).join('');
+  const empty = $('.empty'); empty.hidden = l.length > 0; empty.textContent = `لا يوجد ملف اسمه يحتوي على «${st.q}».`;
+  const a = $('#all'), k = l.filter(e => st.picked.has(e)).length; a.checked = k > 0 && k === l.length; a.indeterminate = k > 0 && k < l.length;
+  [...body.rows].forEach((tr, i) => {
+    const e = l[i], toggle = () => { st.picked.has(e) ? st.picked.delete(e) : st.picked.add(e); rows(i); };
+    const enter = () => { if (e.kids && !st.q) { st.path.push(e); rows(0); } };
+    tr.onclick = toggle; tr.ondblclick = enter;
+    tr.onkeydown = v => {
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[v.key];
+      if (to !== undefined) { v.preventDefault(); const r = body.rows[Math.max(0, Math.min(l.length - 1, to))]; tr.tabIndex = -1; r.tabIndex = 0; r.focus(); }
+      else if (v.key === ' ') { v.preventDefault(); toggle(); }
+      else if (v.key === 'Enter') enter();
+      else if (v.key === 'Backspace' && st.path.length) { st.path.pop(); rows(0); }
+    };
+  });
+  if (focus !== undefined) body.rows[focus]?.focus({ focusVisible: false });
+  const files_ = new Set(); for (const e of st.picked) (e.kids ? all(e.kids) : [e]).filter(x => !x.kids).forEach(x => files_.add(x));
+  $('#goX').textContent = files_.size ? `استخراج ${files(files_.size)}` : 'استخراج الكل';
+}
+
+const run = () => `<div class="run"><h1>جارٍ الاستخراج</h1><div class="big num"></div><p class="now"></p><p class="left num"></p></div>`;
+let pct = 0;
+function progress() {
+  st ||= { name: 'صور العائلة.rar' };
+  view.innerHTML = run(); seam.innerHTML = run(); $('.run', seam).setAttribute('aria-hidden', 'true');
+  const list = all(tree).filter(e => !e.kids); pct = 0;
+  const paint = () => {
+    const e = list[Math.min(list.length - 1, Math.floor(pct / 100 * list.length))];
+    app.style.setProperty('--p', pct);
+    document.querySelectorAll('.big').forEach(x => x.textContent = Math.floor(pct) + '%');
+    document.querySelectorAll('.now').forEach(x => x.innerHTML = `${name(e.n)}`);
+    document.querySelectorAll('.left').forEach(x => x.textContent = `${Math.floor(pct / 100 * list.length)} من ${files(list.length)}`);
+  };
+  paint();
+  show.timer = setInterval(() => { pct = Math.min(100, pct + 1.1); paint(); if (pct >= 100) { clearInterval(show.timer); show.timer = setTimeout(() => show('report'), 500); } }, 70);
+}
+
+function report() {
+  seam.innerHTML = `<div class="panel info"><h1>استُخرج 13 ملفًا من 16</h1><div class="facts"><span>في <b class="ltr">D:\\Backup\\Photos</b></span></div><div class="dest"><button class="btn main" id="done">فتح المجلد</button><button class="btn" id="back">العودة إلى الأرشيف</button></div></div>`;
+  view.innerHTML = `<div class="report"><section class="bad"><h2>ملف واحد تالف ولم يُستخرج</h2><p>بياناته داخل الأرشيف لا تطابق الأصل. إن كان لديك مصدر الأرشيف فنزّله من جديد.</p><ul><li><bdi dir="rtl"><bdi>رحلة العلا/مقاطع/الطريق</bdi><span class="ext">.<bdi>mp4</bdi></span></bdi></li></ul></section>
+    <section><h2>ملفان بقيا كما هما</h2><p>كانا موجودين في المجلد، واخترت إبقاء الموجودة.</p><ul><li><bdi dir="rtl"><bdi>قائمة الأسماء</bdi><span class="ext">.<bdi>xlsx</bdi></span></bdi></li><li><bdi dir="rtl"><bdi>رحلة العلا/IMG_2041</bdi><span class="ext">.<bdi>jpg</bdi></span></bdi></li></ul></section>
+    <section><h2>ملف واحد تغيّر اسمه</h2><p>لا يسمح Windows ببعض الرموز في أسماء الملفات.</p><ul><li><bdi dir="rtl"><bdi>من حضر_</bdi><span class="ext">.<bdi>txt</bdi></span></bdi><small>كان اسمه <bdi dir="rtl"><bdi>من حضر?</bdi><span class="ext">.<bdi>txt</bdi></span></bdi></small></li></ul></section></div>`;
+  $('#done').onclick = () => {}; $('#back').onclick = () => openArchive();
+}
+
+function go(v) {
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  if (v === 'legacy') return openArchive(true);
+  if (v === 'archive') return openArchive();
+  if (v === 'password') { show('start'); $('#pwForm').reset(); $('#pwErr').textContent = ''; $('#pwIn').type = 'password'; return $('#pw').showModal(); }
+  if (v === 'conflict') { openArchive(); return $('#cf').showModal(); }
+  show(v);
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+$('#stop').onclick = () => openArchive();
+$('#pwShow').onchange = e => $('#pwIn').type = e.target.checked ? 'text' : 'password';
+$('#pwForm').onsubmit = e => {
+  if ($('#pwIn').value) return openArchive();
+  e.preventDefault(); $('#pwErr').textContent = 'اكتب كلمة المرور لفتح الأرشيف.'; $('#pwIn').focus();
+};
+$('#cfForm').onsubmit = () => show('progress');
+$('#theme').onclick = e => { const d = document.documentElement.dataset.theme !== 'dark'; document.documentElement.dataset.theme = d ? 'dark' : 'light'; e.currentTarget.setAttribute('aria-pressed', d); };
+stage.ondragover = e => { e.preventDefault(); app.classList.add('drag'); };
+stage.ondragleave = e => { if (!stage.contains(e.relatedTarget)) app.classList.remove('drag'); };
+stage.ondrop = e => { e.preventDefault(); app.classList.remove('drag'); openArchive(); };
+show('start');
+</script>
+</body>
+</html>

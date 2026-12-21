@@ -1,0 +1,23 @@
+name: Bug report
+description: Something does not work as expected · شيء لا يعمل كما يجب
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? · ماذا حدث؟
+      description: What you did, what you expected, and what happened instead. Don't attach private files; issues are public.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: RaRix and Windows versions · إصدار RaRix وWindows
+      placeholder: "RaRix 0.3.0, Windows 11"
+    validations:
+      required: true
+  - type: input
+    id: format
+    attributes:
+      label: Archive type, and the program that made it · نوع الأرشيف والبرنامج الذي أنشأه
+      placeholder: "RAR, made with WinRAR 7"
