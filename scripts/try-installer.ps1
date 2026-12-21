@@ -42,6 +42,9 @@ Stop-Process $app
 
 Start-Process "$dir\uninstall.exe" '/S' -Wait
 Wait-Until 'uninstalls' { -not (Test-Path "$dir\rarix.exe") -and -not (Test-Path $key) }
+Start-Sleep 5
+# what is left, if anything
+Get-ChildItem $dir -Recurse -Force -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "left $($_.FullName)" }
 Wait-Until 'leaves no folder' { -not (Test-Path $dir) }
 Check (-not (Test-Path $compress)) 'leaves no command'
 Check (-not (Test-Path 'HKCU:\Software\Classes\RaRix.Archive')) 'leaves no file type'
