@@ -156,6 +156,8 @@
 
 !macro NSIS_HOOK_PREUNINSTALL
   !insertmacro SR_REMOVE_PACKAGE
+  ; Windows made it next to the manifest when the package was registered, and leaves it there
+  RMDir /r "$INSTDIR\shell\microsoft.system.package.metadata"
   !insertmacro SR_FREE_DLL
   ; Explorer itself holds the DLL once it showed the classic menu, and only an administrator can
   ; have a file deleted at the next restart: out of the install folder with it, to the temporary files
