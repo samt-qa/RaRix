@@ -25,7 +25,7 @@
 - **Says what happened to every file.** A damaged file doesn't stop the others, and you see which ones failed and why.
 - **Treats Arabic as a first language.** A true right-to-left layout, and readable Arabic names in old archives that show as symbols elsewhere.
 - **Light and dark**, following Windows or as you choose.
-- **Private.** RaRix collects nothing and sends nothing.
+- **Private.** RaRix collects nothing and sends nothing: see the [privacy policy](PRIVACY.md).
 
 <table>
   <tr>
