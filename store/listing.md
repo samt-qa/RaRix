@@ -71,11 +71,11 @@ No ads, no account, no analytics
 ```text
 unzip
 extract files
-rar
 7z
 zip
-archive
 compress files
+rar opener
+archive manager
 ```
 
 **Screenshots and captions**
