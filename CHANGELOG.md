@@ -2,6 +2,11 @@
 
 What changed in the RaRix app.
 
+## Not released yet
+
+- File Explorer's commands no longer need Microsoft's Visual C++ runtime, which some computers lack.
+- If WebView2 is missing, RaRix says so and shows where to get it.
+
 ## 0.3.0 (2026-12-21)
 
 The first version to download.

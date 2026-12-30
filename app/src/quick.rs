@@ -36,7 +36,7 @@ use crate::{Group, Place, Result, Step, Summary, disk_size, folder_for, lock, op
 /// The app's identifier (tauri.conf.json), which names its data folder.
 const IDENTIFIER: &str = "qa.samt.rarix";
 
-fn data() -> Option<PathBuf> {
+pub fn data() -> Option<PathBuf> {
     Some(Path::new(&std::env::var_os("LOCALAPPDATA")?).join(IDENTIFIER))
 }
 

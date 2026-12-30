@@ -15,6 +15,10 @@ $dir = (Get-ItemProperty $key).InstallLocation.Trim('"')
 foreach ($f in 'rarix.exe', 'rarix_shell.dll', 'uninstall.exe', 'shell\AppxManifest.xml', 'licenses\RaRix.txt', 'licenses\engine.txt', 'licenses\libraries.txt') {
     Check (Test-Path "$dir\$f") "has $f"
 }
+# not in Windows itself, though test machines have it
+foreach ($f in 'rarix.exe', 'rarix_shell.dll') {
+    Check ([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$dir\$f")) -notmatch 'vcruntime140') "$f runs without VCRUNTIME140.dll"
+}
 $compress = 'HKCU:\Software\Classes\AllFilesystemObjects\shell\RaRix.Compress'
 $short = [bool](Get-AppxPackage RaRix.ShellMenu)
 Check ($short -xor (Test-Path $compress)) "commands in one menu (short: $short)"

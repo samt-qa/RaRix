@@ -551,4 +551,16 @@ mod tests {
         assert!(m.contains(concat!("Version=\"", env!("CARGO_PKG_VERSION"), ".0\"")));
         assert!(include_str!("../../app/windows/hooks.nsh").contains(&format!("\"{{{CLSID_COMPRESS:?}}}\"")));
     }
+
+    /// The Store's package is another one, of the whole app.
+    #[test]
+    fn store_manifest_matches() {
+        let m = include_str!("../../app/windows/store/AppxManifest.xml");
+        let menu = |m: &str| m.split_once("<desktop4:Extension").and_then(|(_, s)| s.split_once("</Extensions>")).map(|(s, _)| s.split_whitespace().collect::<String>());
+        assert_eq!(menu(m), menu(include_str!("../../app/windows/shell/AppxManifest.xml")));
+        let types: Vec<&str> = m.split("<uap:FileType>.").skip(1).filter_map(|s| s.split('<').next()).collect();
+        assert_eq!(types, ARCHIVES);
+        let (major, rest) = env!("CARGO_PKG_VERSION").split_once('.').expect("version");
+        assert!(m.contains(&format!("Version=\"{}.{rest}.0\"", major.parse::<u32>().expect("number") + 1)));
+    }
 }

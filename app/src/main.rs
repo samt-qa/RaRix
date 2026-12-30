@@ -619,6 +619,27 @@ fn show(dir: &Path) -> Result<()> {
     Ok(())
 }
 
+/// The full window is drawn by WebView2. The installer adds it where Windows lacks it; a package
+/// from the Store cannot.
+#[cfg(windows)]
+fn no_webview() {
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::{IDOK, MB_ICONINFORMATION, MB_OKCANCEL, MB_RIGHT, MB_RTLREADING, MESSAGEBOX_STYLE, MessageBoxW, SW_SHOWNORMAL};
+    use windows::core::{HSTRING, w};
+    let l = quick::data().map(|d| settings::load(&d).language).unwrap_or_default();
+    let text = HSTRING::from(l.pick(
+        "RaRix needs Microsoft Edge WebView2, which is missing from this computer. It is free, from Microsoft.\n\nPress OK to open its page, install the Evergreen Runtime, then start RaRix again.",
+        "يحتاج RaRix إلى Microsoft Edge WebView2، وهو غير موجود على هذا الجهاز. وهو مجاني من Microsoft.\n\nاضغط «موافق» لفتح صفحته، وثبّت Evergreen Runtime، ثم شغّل RaRix من جديد.",
+    ));
+    let side = l.pick(MESSAGEBOX_STYLE(0), MB_RIGHT | MB_RTLREADING);
+    // SAFETY: NUL-terminated strings, alive for the calls
+    unsafe {
+        if MessageBoxW(None, &text, w!("RaRix"), MB_OKCANCEL | MB_ICONINFORMATION | side) == IDOK {
+            ShellExecuteW(None, w!("open"), w!("https://developer.microsoft.com/microsoft-edge/webview2/"), None, None, SW_SHOWNORMAL);
+        }
+    }
+}
+
 fn main() {
     // from Explorer's menu: a small native window, which needs a tenth of the memory of this one
     #[cfg(windows)]
@@ -630,6 +651,9 @@ fn main() {
         }
         if let (Some(path), Some(into)) = command_line(args()) {
             return quick::start(quick::Job::Extract(path, into));
+        }
+        if tauri::webview_version().is_err() {
+            return no_webview();
         }
     }
     tauri::Builder::default()

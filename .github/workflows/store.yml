@@ -1,0 +1,66 @@
+name: Store package
+
+# Builds the Microsoft Store package and tries it on Windows with the menu of Windows 11 and with
+# the one of Windows 10. By hand, and with every release; the package stays with the run.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: ./scripts/store-package.ps1
+        shell: powershell
+      - uses: actions/upload-artifact@v7
+        with:
+          name: store-package
+          path: target/store/RaRix.msix
+  try:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          name: store-package
+      - run: ./scripts/try-package.ps1 RaRix.msix
+        shell: powershell
+  # Microsoft's own checks, the ones the Store runs
+  certify:
+    needs: build
+    runs-on: windows-2025
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: store-package
+      - name: Windows App Certification Kit
+        shell: powershell
+        run: |
+          $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
+          & $kit reset
+          & $kit test -appxpackagepath "$pwd\RaRix.msix" -reportoutputpath "$pwd\report.xml"
+          $report = [xml](Get-Content report.xml -Raw)
+          "overall: $($report.REPORT.OVERALL_RESULT)"
+          $report.SelectNodes('//TEST') | ForEach-Object { "$($_.RESULT.InnerText)  $($_.NAME)"; $_.SelectNodes('.//MESSAGE') | ForEach-Object { "      $($_.TEXT)" } }
+          if ($report.REPORT.OVERALL_RESULT -eq 'FAIL') { exit 1 }
+          exit 0
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: certification-report
+          path: report.xml

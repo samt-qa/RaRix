@@ -159,10 +159,28 @@ zip
 | `images/ar-3-password.png` | افتح الأرشيفات المحمية بكلمة مرور |
 | `images/ar-4-dark.png` | الوضع الداكن |
 
+## The package
+
+- The Store ID is `9NFH3431F715`. The name is reserved until the end of March 2027 unless the app is submitted.
+- Upload `RaRix.msix` from a run of the "Store package" workflow on GitHub, not one built at home: a
+  local build has the paths of that computer in it.
+- Its version starts one above the app's, since the Store takes none that starts with 0: 0.3.0 is 1.3.0.0.
+
+Partner Center asks why the package needs two restricted capabilities:
+
+`runFullTrust`
+
+```text
+RaRix is a desktop app. It reads and writes archives in the folders people choose, and adds its commands to File Explorer's menu.
+```
+
+`unvirtualizedResources`
+
+```text
+RaRix extracts archives to the folder the user chooses, which can be under AppData. With file system virtualization, Windows would put those files in a private copy that File Explorer and other apps cannot see, and they would be deleted with RaRix. The capability is used only to turn off file system write virtualization.
+```
+
 ## Before submitting
 
-- The Store package is not made yet: it needs the identity Partner Center gives once the name is reserved.
-- Try every command of File Explorer's menu from that package, on Windows 10 and 11. If Windows 10
-  doesn't show them, say so in both descriptions.
-- `runFullTrust` needs a reason: "RaRix is a desktop app. It reads and writes archives in the folders
-  people choose, and adds its commands to File Explorer's menu."
+- Install the package and try every command of File Explorer's menu by hand on Windows 11, and on
+  Windows 10 if there is one at hand.
