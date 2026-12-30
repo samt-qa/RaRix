@@ -75,8 +75,8 @@ Copy-Item $Package $signed
 $publisher = 'CN=8E4CFA04-1EF6-4663-AA86-19A6D514B850'
 $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My `
     -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
-Export-Certificate $cert "$work\test.cer" | Out-Null
-Import-Certificate "$work\test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+Export-Certificate -Cert $cert -FilePath "$work\test.cer" | Out-Null
+Import-Certificate -FilePath "$work\test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 & "$($sdk.FullName)\x64\signtool.exe" sign /fd SHA256 /sha1 $cert.Thumbprint $signed | Out-Null
 Check ($LASTEXITCODE -eq 0) 'signs a copy for the test'
 
