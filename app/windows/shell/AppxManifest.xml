@@ -17,7 +17,7 @@
   xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   IgnorableNamespaces="uap uap10 rescap desktop4 desktop5 desktop6 com">
-  <Identity Name="RaRix.ShellMenu" ProcessorArchitecture="x64" Publisher="CN=RaRix" Version="0.3.0.0" />
+  <Identity Name="RaRix.ShellMenu" ProcessorArchitecture="x64" Publisher="CN=RaRix" Version="0.3.1.0" />
   <Properties>
     <DisplayName>RaRix</DisplayName>
     <PublisherDisplayName>RaRix</PublisherDisplayName>

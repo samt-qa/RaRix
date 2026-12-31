@@ -1,7 +1,7 @@
 [package]
 name = "rarix-shell"
 description = "RaRix's commands in the Windows 11 File Explorer menu (COM DLL)"
-version = "0.3.0"
+version = "0.3.1"
 edition = "2024"
 license = "MIT"
 rust-version = "1.85"

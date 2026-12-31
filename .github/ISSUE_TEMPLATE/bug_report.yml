@@ -13,7 +13,7 @@ body:
     id: version
     attributes:
       label: RaRix and Windows versions · إصدار RaRix وWindows
-      placeholder: "RaRix 0.3.0, Windows 11"
+      placeholder: "RaRix 0.3.1, Windows 11"
     validations:
       required: true
   - type: input

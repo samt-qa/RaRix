@@ -164,7 +164,7 @@ zip
 - The Store ID is `9NFH3431F715`: https://apps.microsoft.com/detail/9NFH3431F715, published on 2026-12-31.
 - Upload `RaRix.msix` from a run of the "Store package" workflow on GitHub, not one built at home: a
   local build has the paths of that computer in it.
-- Its version starts one above the app's, since the Store takes none that starts with 0: 0.3.0 is 1.3.0.0.
+- Its version starts one above the app's, since the Store takes none that starts with 0: 0.3.1 is 1.3.1.0.
 
 Partner Center asks why the package needs a restricted capability:
 

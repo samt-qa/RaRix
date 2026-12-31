@@ -4,7 +4,7 @@
   scripts/store-package.ps1 builds it. The installer's own package is another (../shell).
   Name and Publisher are the ones the Store gave the app, and must stay as they are.
   The Store takes no version that starts with 0, so the first number is one above the app's:
-  0.3.0 is 1.3.0.0 here. Tests in shell/src/lib.rs check that, the types and the CLSID.
+  0.3.1 is 1.3.1.0 here. Tests in shell/src/lib.rs check that, the types and the CLSID.
 -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
@@ -15,7 +15,7 @@
   xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
   IgnorableNamespaces="uap uap3 rescap desktop4 desktop5 com">
-  <Identity Name="SamtSoftware.RaRix" ProcessorArchitecture="x64" Publisher="CN=8E4CFA04-1EF6-4663-AA86-19A6D514B850" Version="1.3.0.0" />
+  <Identity Name="SamtSoftware.RaRix" ProcessorArchitecture="x64" Publisher="CN=8E4CFA04-1EF6-4663-AA86-19A6D514B850" Version="1.3.1.0" />
   <Properties>
     <DisplayName>RaRix</DisplayName>
     <PublisherDisplayName>Samt Software</PublisherDisplayName>
