@@ -10,6 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-8A1538.svg)](LICENSE)
 [![Rust 2024](https://img.shields.io/badge/rust-2024%20edition-B8963E.svg)](https://www.rust-lang.org)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-informational.svg)](#install)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-Get%20RaRix-8A1538.svg)](https://apps.microsoft.com/detail/9NFH3431F715)
 
 **English** · [العربية](README.ar.md)
 
@@ -53,7 +54,13 @@
 
 ## Install
 
-**[Download RaRix](https://github.com/samt-qa/RaRix/releases/latest)** for Windows 10 or 11 (x64): the file ending in `-setup.exe`.
+**[Get RaRix from the Microsoft Store](https://apps.microsoft.com/detail/9NFH3431F715)**, free, for Windows 10 or 11 (x64). It updates
+by itself, and on Windows 11 its commands are in the short right-click menu. Windows hides what Store
+apps write under `AppData`, so this version doesn't extract or compress there.
+
+### Without the Store
+
+[Download the installer](https://github.com/samt-qa/RaRix/releases/latest): the file ending in `-setup.exe`.
 
 The installer is not signed yet, so Windows may warn about an unknown publisher. If you trust the
 download, choose "More info", then "Run anyway". It is built
@@ -63,7 +70,7 @@ checksum.
 It installs for the current user, without administrator rights, and doesn't take over your archive
 types: choose RaRix under "Open with" or in Windows' default apps.
 
-On Windows 11, until RaRix is signed, its commands are under "Show more options" in the right-click
+On Windows 11, until the installer is signed, its commands are under "Show more options" in the right-click
 menu. With Developer Mode on they are in the short menu.
 
 ## Build

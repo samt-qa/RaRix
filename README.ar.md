@@ -10,6 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-8A1538.svg)](LICENSE)
 [![Rust 2024](https://img.shields.io/badge/rust-2024%20edition-B8963E.svg)](https://www.rust-lang.org)
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-informational.svg)](#التثبيت)
+[![Microsoft Store](https://img.shields.io/badge/Microsoft%20Store-RaRix-8A1538.svg)](https://apps.microsoft.com/detail/9NFH3431F715?hl=ar)
 
 [English](README.md) · **العربية**
 
@@ -55,13 +56,17 @@
 
 ## التثبيت
 
-**[نزّل RaRix](https://github.com/samt-qa/RaRix/releases/latest)** لنظام Windows 10 أو 11 ‏(x64): الملف الذي ينتهي اسمه بـ `-setup.exe`.
+**[احصل على RaRix من متجر Microsoft](<https://apps.microsoft.com/detail/9NFH3431F715?hl=ar>)** مجانًا لنظام Windows 10 أو 11 ‏(x64). يتحدّث تلقائيًا، وتظهر أوامره في Windows 11 في قائمة الزر الأيمن المختصرة. يخفي Windows ما تكتبه تطبيقات المتجر داخل `AppData`، لذلك لا تستخرج هذه النسخة ولا تضغط هناك.
+
+### بدون المتجر
+
+[نزّل المثبّت](https://github.com/samt-qa/RaRix/releases/latest): الملف الذي ينتهي اسمه بـ `-setup.exe`.
 
 المثبّت غير موقّع بعد، فقد يحذرك Windows من ناشر غير معروف. إن كنت تثق بالملف فاختر «مزيد من المعلومات» ثم «التشغيل على أي حال». يُبنى المثبّت [على GitHub](.github/workflows/release.yml) من الكود المنشور هنا، ومع كل إصدار بصمة SHA-256 للتحقق منه.
 
 يثبَّت للمستخدم الحالي دون صلاحيات المسؤول، ولا يستولي على أنواع الأرشيفات: اختر RaRix من «فتح باستخدام» أو من التطبيقات الافتراضية في Windows.
 
-في Windows 11، وإلى أن يوقَّع RaRix، تجد أوامره في قائمة الزر الأيمن تحت «إظهار المزيد من الخيارات». وإذا كان وضع المطوّر مفعّلًا ظهرت في القائمة المختصرة.
+في Windows 11، وإلى أن يوقَّع المثبّت، تجد أوامره في قائمة الزر الأيمن تحت «إظهار المزيد من الخيارات». وإذا كان وضع المطوّر مفعّلًا ظهرت في القائمة المختصرة.
 
 ## البناء
 
