@@ -13,17 +13,13 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
   xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
-  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
   xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
-  IgnorableNamespaces="uap uap3 rescap desktop4 desktop5 desktop6 com">
+  IgnorableNamespaces="uap uap3 rescap desktop4 desktop5 com">
   <Identity Name="SamtSoftware.RaRix" ProcessorArchitecture="x64" Publisher="CN=8E4CFA04-1EF6-4663-AA86-19A6D514B850" Version="1.3.0.0" />
   <Properties>
     <DisplayName>RaRix</DisplayName>
     <PublisherDisplayName>Samt Software</PublisherDisplayName>
     <Logo>assets\StoreLogo.png</Logo>
-    <!-- otherwise what is extracted to a folder under AppData would go to a private copy of it,
-         where no other app sees the files -->
-    <desktop6:FileSystemWriteVirtualization>disabled</desktop6:FileSystemWriteVirtualization>
   </Properties>
   <Resources>
     <Resource Language="en-us" />
@@ -32,9 +28,10 @@
   <Dependencies>
     <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
   </Dependencies>
+  <!-- Without the capability unvirtualizedResources, which the Store refused, what is written under
+       AppData stays private to the app: app/src/private.rs refuses to extract there. -->
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />
-    <rescap:Capability Name="unvirtualizedResources" />
   </Capabilities>
   <Applications>
     <Application Id="RaRix" Executable="rarix.exe" EntryPoint="Windows.FullTrustApplication">

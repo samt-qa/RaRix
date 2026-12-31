@@ -3,6 +3,7 @@
 
 mod create;
 mod error;
+mod private;
 #[cfg(windows)]
 mod quick;
 mod recent;
@@ -338,6 +339,7 @@ struct Existing {
 #[tauri::command]
 async fn check(app: AppHandle, indexes: Option<Vec<usize>>, dest: PathBuf) -> Result<Existing> {
     blocking(move || {
+        private::refuse(&dest)?;
         let open = app.state::<App>().archive()?;
         let want = chosen(&open.archive, indexes.as_deref());
         if open.password.is_none() && open.archive.entries().iter().any(|e| e.encrypted && want(e)) {
@@ -459,6 +461,7 @@ fn paced(step: impl Fn(Step) + Sync) -> impl Fn(rarchive::Progress<'_>) + Sync {
 
 /// Extracts what `want`s into `dest`.
 fn run(archive: &Archive, want: impl Fn(&Entry) -> bool, dest: &Path, existing: OnConflict, cancel: &AtomicBool, step: impl Fn(Step) + Sync) -> Result<Summary> {
+    private::refuse(dest)?;
     let report = archive.extractor().select(want).progress(paced(step)).cancel(cancel).on_conflict(existing).run(dest)?;
     let mut s = Summary { cancelled: report.cancelled, extracted: report.extracted(), files: report.items.iter().filter(|i| !i.is_dir).count(), ..Summary::default() };
     for i in report.items {

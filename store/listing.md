@@ -166,7 +166,7 @@ zip
   local build has the paths of that computer in it.
 - Its version starts one above the app's, since the Store takes none that starts with 0: 0.3.0 is 1.3.0.0.
 
-Partner Center asks why the package needs two restricted capabilities:
+Partner Center asks why the package needs a restricted capability:
 
 `runFullTrust`
 
@@ -174,11 +174,8 @@ Partner Center asks why the package needs two restricted capabilities:
 RaRix is a desktop app. It reads and writes archives in the folders people choose, and adds its commands to File Explorer's menu.
 ```
 
-`unvirtualizedResources`
-
-```text
-RaRix extracts archives to the folder the user chooses, which can be under AppData. With file system virtualization, Windows would put those files in a private copy that File Explorer and other apps cannot see, and they would be deleted with RaRix. The capability is used only to turn off file system write virtualization.
-```
+The Store refused `unvirtualizedResources` on 2026-12-31 (policy 10.6.3), so RaRix does without it and
+refuses to extract or compress under AppData, where only RaRix would see the files.
 
 ## Before submitting
 

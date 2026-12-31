@@ -67,7 +67,7 @@ public static class Menu {
 
 $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Directory -Filter '10.*' |
     Where-Object { Test-Path "$($_.FullName)\x64\signtool.exe" } | Sort-Object { [version]$_.Name } | Select-Object -Last 1
-$work = Join-Path $env:LOCALAPPDATA "rarix try $(Get-Random)"   # under AppData, which Windows virtualizes for packages
+$work = Join-Path $env:USERPROFILE "rarix try $(Get-Random)"
 New-Item -ItemType Directory "$work\some files" | Out-Null
 $signed = "$work\RaRix.msix"
 Copy-Item $Package $signed
@@ -101,6 +101,27 @@ Wait-Until 'extracts the same file, where other apps see it' {
     $out -and $out.Name -eq (Split-Path $text -Leaf) -and (Get-FileHash -LiteralPath $out.FullName).Hash -eq $hash
 }
 Stop-RaRix
+
+# under AppData only RaRix would see the files: it says so, and writes nothing
+$hidden = "$env:LOCALAPPDATA\rarix try $(Get-Random)"
+New-Item -ItemType Directory "$hidden\some files" | Out-Null
+Copy-Item -LiteralPath $text.Replace('some files', 'before') "$hidden\some files"
+[void][Menu]::Use("$hidden\some files", 'Compress to ZIP')
+Wait-Until 'answers under AppData' { Get-Process rarix -ErrorAction SilentlyContinue | Where-Object MainWindowHandle }
+Start-Sleep 5
+$private = "$env:LOCALAPPDATA\Packages\$($app.PackageFamilyName)\LocalCache"
+Check (-not (Get-ChildItem $hidden, $private -Recurse -Filter 'some files.zip' -ErrorAction SilentlyContinue)) 'makes no ZIP that only it would see'
+Stop-RaRix
+Remove-Item -Recurse -Force $hidden
+
+# the settings go to the private copy too, where the menu must still find the language
+Set-Content "$work\settings.json" '{"language":"ar","theme":"light"}' -Encoding Ascii
+$to = "$env:LOCALAPPDATA\qa.samt.rarix"
+Invoke-CommandInDesktopPackage -PackageFamilyName $app.PackageFamilyName -AppId RaRix -Command cmd.exe -Args "/d /c mkdir `"$to`" & copy /y `"$work\settings.json`" `"$to`""
+Wait-Until 'settings are kept with the app' { Test-Path "$private\Local\qa.samt.rarix\settings.json" }
+Check (-not (Test-Path "$to\settings.json")) 'and only there'
+$shown = [Menu]::Use("$work\before", '')
+Check ($shown.Count -eq 1 -and $shown[0] -match '[\u0600-\u06ff]') 'the menu follows the language of the app'
 
 $offered = Get-ChildItem 'HKCU:\Software\Classes' -ErrorAction SilentlyContinue | Where-Object PSChildName -Like 'AppX*' |
     Where-Object { (Get-ItemProperty "$($_.PSPath)\Application" -ErrorAction SilentlyContinue).AppUserModelID -eq "$($app.PackageFamilyName)!RaRix" }

@@ -31,7 +31,7 @@ use windows::core::{HSTRING, PCWSTR, w};
 use crate::create::{self, Made};
 use crate::error::Failure;
 use crate::settings::{self, Language, Theme};
-use crate::{Group, Place, Result, Step, Summary, disk_size, folder_for, lock, open_archive, recent, run, show};
+use crate::{Group, Place, Result, Step, Summary, disk_size, folder_for, lock, open_archive, private, recent, run, show};
 
 /// The app's identifier (tauri.conf.json), which names its data folder.
 const IDENTIFIER: &str = "qa.samt.rarix";
@@ -140,6 +140,10 @@ fn words(l: Language, f: &Failure) -> (&'static str, &'static str) {
             ("Windows does not allow access to this place", "Open the archive in RaRix and choose another folder to extract to."),
             ("لا يسمح Windows بالوصول إلى هذا المكان", "افتح الأرشيف في RaRix واختر مجلدًا آخر للاستخراج."),
         ),
+        "privateFolder" => l.pick(
+            ("Other programs would not see the files here", "Windows hides what a Store app writes under AppData. Open the archive in RaRix and choose another folder."),
+            ("لن ترى البرامج الأخرى الملفات هنا", "يخفي Windows ما تكتبه تطبيقات المتجر داخل AppData. افتح الأرشيف في RaRix واختر مجلدًا آخر."),
+        ),
         "notFound" => l.pick(
             ("The file or folder is no longer there", "It may have been moved or deleted, or its drive disconnected."),
             ("لم يعد الملف أو المجلد موجودًا", "ربما نُقل أو حُذف أو فُصل القرص الذي كان عليه."),
@@ -162,6 +166,10 @@ fn making_words(l: Language, f: &Failure) -> (&'static str, &'static str) {
         "denied" => l.pick(
             ("Windows does not allow writing in this folder", "Open RaRix, add the files there, and choose another place for the ZIP."),
             ("لا يسمح Windows بالكتابة في هذا المجلد", "افتح RaRix وأضف الملفات فيه، ثم اختر مكانًا آخر لملف ZIP."),
+        ),
+        "privateFolder" => l.pick(
+            ("Other programs would not see the ZIP here", "Windows hides what a Store app writes under AppData. Open RaRix, add the files there, and choose another place."),
+            ("لن ترى البرامج الأخرى ملف ZIP هنا", "يخفي Windows ما تكتبه تطبيقات المتجر داخل AppData. افتح RaRix وأضف الملفات فيه، ثم اختر مكانًا آخر."),
         ),
         "diskFull" => l.pick(
             ("There is not enough space", "Free some space on the disk, or open RaRix and create the ZIP on another one."),
@@ -346,6 +354,11 @@ impl Shared {
 
 /// `None` when the window went away over a question.
 fn work(s: &Shared, path: &Path, place: Place, answers: &Receiver<Answer>) -> Result<Option<View>> {
+    let dest = match place {
+        Place::Folder => folder_for(path),
+        Place::Here => path.parent().unwrap_or(path).to_path_buf(),
+    };
+    private::refuse(&dest)?;
     let mut password: Option<String> = None;
     let mut archive = loop {
         match open_archive(path, password.as_deref(), false) {
@@ -362,10 +375,6 @@ fn work(s: &Shared, path: &Path, place: Place, answers: &Receiver<Answer>) -> Re
     if let Some(d) = data() {
         recent::add(&d, path, disk_size(&archive));
     }
-    let dest = match place {
-        Place::Folder => folder_for(path),
-        Place::Here => path.parent().unwrap_or(path).to_path_buf(),
-    };
     let found = archive.extractor().existing(&dest)?;
     let existing = if found.is_empty() {
         OnConflict::Skip
@@ -1411,7 +1420,7 @@ mod tests {
         assert_eq!(say(&made(None, 0, &[], 1)), "No ZIP was created|Links are not added, and nothing else was selected.|");
         assert_eq!(say(&Made { cancelled: true, ..Made::default() }), "Compression cancelled|The unfinished ZIP was deleted.|");
         // no word of extraction, whatever goes wrong
-        for code in ["denied", "diskFull", "exists", "inUse", "notFound", "unsupported", "damaged", "unsafePath", "other"] {
+        for code in ["denied", "privateFolder", "diskFull", "exists", "inUse", "notFound", "unsupported", "damaged", "unsafePath", "other"] {
             let f = Failure::code(code);
             let (title, what) = making_words(Language::English, &f);
             assert!(!format!("{title} {what} {}", left_out(Language::English, &f)).to_lowercase().contains("extract"), "{code}");

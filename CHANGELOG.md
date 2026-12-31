@@ -6,6 +6,8 @@ What changed in the RaRix app.
 
 - File Explorer's commands no longer need Microsoft's Visual C++ runtime, which some computers lack.
 - If WebView2 is missing, RaRix says so and shows where to get it.
+- RaRix from the Microsoft Store does not extract or compress under AppData, where Windows would hide
+  the files from other programs. It says so instead.
 
 ## 0.3.0 (2026-12-21)
 

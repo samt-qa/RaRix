@@ -8,7 +8,7 @@ use rarchive::create::{Creator, Format, Level, Outcome};
 use serde::Serialize;
 
 use crate::error::Failure;
-use crate::{Failed, Group, Result, Step, paced};
+use crate::{Failed, Group, Result, Step, paced, private};
 
 /// How to make it. Whatever is not asked for keeps its default: a normal ZIP without a password.
 #[derive(Default)]
@@ -37,6 +37,7 @@ pub struct Made {
 /// Makes the archive `target`, of the format its extension stands for.
 pub fn run(inputs: &[PathBuf], target: &Path, o: Options, cancel: &AtomicBool, step: impl Fn(Step) + Sync) -> Result<Made> {
     let format = Format::of(target).ok_or_else(|| Failure::code("unsupported"))?;
+    private::refuse(target.parent().unwrap_or(target))?;
     let before = AtomicU64::new(0);
     let paced = paced(step);
     let mut c = Creator::new(format).level(o.level).encrypt_names(o.hide_names).replace(o.replace);
