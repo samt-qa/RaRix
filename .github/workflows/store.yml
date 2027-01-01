@@ -35,7 +35,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: store-package
       - run: ./scripts/try-package.ps1 RaRix.msix
@@ -45,7 +45,7 @@ jobs:
     needs: build
     runs-on: windows-2025
     steps:
-      - uses: actions/download-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
           name: store-package
       - name: Windows App Certification Kit
